@@ -1,0 +1,9 @@
+nodeLinker: hoisted
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - react-native-nitro-modules
+  - react-native-mmkv
+  - react-native-unistyles
+  - react-native-reanimated
+  - react-native-worklets
