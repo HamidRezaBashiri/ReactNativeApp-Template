@@ -1,0 +1,15 @@
+appId: com.apptemplate
+---
+- launchApp
+- assertVisible:
+    id: signin-screen
+- tapOn:
+    id: signin-email-input
+- inputText: dev@example.com
+- tapOn:
+    id: signin-password-input
+- inputText: Password123!
+- tapOn:
+    id: signin-submit
+- assertVisible:
+    id: template-screen

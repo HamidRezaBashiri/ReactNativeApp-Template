@@ -1,6 +1,7 @@
-import { AppError, toAppError } from '@shared/api';
+import { toAppError } from '@shared/api';
 import type { AuthService, AuthSession, SignInCredentials } from '../../contracts';
 import { getSupabaseClient } from './supabaseClient';
+import { mapSupabaseError } from './supabaseErrors';
 
 function mapSupabaseSession(session: {
   access_token: string;
@@ -27,12 +28,7 @@ export function createSupabaseAuthService(): AuthService {
         const supabase = getSupabaseClient();
         const { data, error } = await supabase.auth.signInWithPassword(credentials);
         if (error || !data.session) {
-          throw new AppError({
-            code: 'unauthorized',
-            messageKey: 'error:unauthorized',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error ?? { message: 'Invalid login credentials' });
         }
         return mapSupabaseSession(data.session);
       } catch (error) {

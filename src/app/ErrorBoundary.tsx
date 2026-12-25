@@ -3,9 +3,12 @@ import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import i18n from '@i18n';
 import { AppText, Button } from '@shared/components';
+import { logger } from '@shared/logging';
+import { services } from '@shared/services';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  onReset?: () => void;
 }
 
 interface ErrorBoundaryState {
@@ -22,13 +25,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    if (__DEV__) {
-      console.error('ErrorBoundary caught error:', error, errorInfo.componentStack);
-    }
-    // Route crash reporting through services.analytics / Crashlytics when enabled.
+    logger.error('ErrorBoundary caught error', error, {
+      componentStack: errorInfo.componentStack ?? undefined,
+    });
+    services.errorReporter.captureException(error, {
+      componentStack: errorInfo.componentStack ?? undefined,
+    });
   }
 
   private handleReset = (): void => {
+    this.props.onReset?.();
     this.setState({ hasError: false });
   };
 
@@ -42,7 +48,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <AppText variant="body" tone="secondary" style={styles.description}>
             {i18n.t('error:boundaryDescription')}
           </AppText>
-          <Button label={i18n.t('common:retry')} onPress={this.handleReset} />
+          <Button
+            label={i18n.t('common:retry')}
+            onPress={this.handleReset}
+            testID="app-error-boundary-retry"
+          />
         </View>
       );
     }

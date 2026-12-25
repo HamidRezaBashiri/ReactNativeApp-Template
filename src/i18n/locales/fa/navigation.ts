@@ -6,4 +6,6 @@ export const navigation: Record<keyof typeof EnNavigation, string> = {
   templateScreenTitle: 'قالب',
   settingsScreenTitle: 'تنظیمات',
   signInScreenTitle: 'ورود',
+  signUpScreenTitle: 'ایجاد حساب',
+  forgotPasswordScreenTitle: 'بازیابی رمز عبور',
 };

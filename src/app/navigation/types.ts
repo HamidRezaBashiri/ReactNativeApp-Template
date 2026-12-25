@@ -2,6 +2,8 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type AuthStackParamList = {
   SignIn: undefined;
+  SignUp: undefined;
+  ForgotPassword: undefined;
 };
 
 export type MainTabParamList = {
@@ -12,6 +14,7 @@ export type MainTabParamList = {
 export type RootStackParamList = {
   Main: NavigatorScreenParams<MainTabParamList>;
   Auth: NavigatorScreenParams<AuthStackParamList>;
+  BiometricLock: undefined;
 };
 
 declare global {

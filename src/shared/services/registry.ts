@@ -3,6 +3,7 @@ import type {
   AnalyticsService,
   AuthService,
   DataService,
+  ErrorReporterService,
   FileStorageService,
   PushService,
 } from './contracts';
@@ -13,12 +14,17 @@ import {
   createFirebasePushService,
   createFirebaseStorageService,
 } from './providers/firebase';
-import { createNoopAnalyticsService, createNoopPushService } from './providers/noop';
+import {
+  createNoopAnalyticsService,
+  createNoopErrorReporter,
+  createNoopPushService,
+} from './providers/noop';
 import {
   createRestAuthService,
   createRestDataService,
   createRestStorageService,
 } from './providers/rest';
+import { createSentryErrorReporter } from './providers/sentry';
 import {
   createSupabaseAuthService,
   createSupabaseDataService,
@@ -31,6 +37,7 @@ export interface ServiceRegistry {
   readonly storage: FileStorageService;
   readonly push: PushService;
   readonly analytics: AnalyticsService;
+  readonly errorReporter: ErrorReporterService;
 }
 
 function resolveAuthService(config: AppEnv): AuthService {
@@ -83,6 +90,13 @@ function resolveAnalyticsService(config: AppEnv): AnalyticsService {
   return createNoopAnalyticsService();
 }
 
+function resolveErrorReporter(config: AppEnv): ErrorReporterService {
+  if (config.SENTRY_DSN.length > 0) {
+    return createSentryErrorReporter();
+  }
+  return createNoopErrorReporter();
+}
+
 /**
  * Composition root resolving each backend capability independently.
  * Supports REST-only, Supabase-only, Firebase-only, or Hybrid setups.
@@ -94,6 +108,7 @@ export function createServiceRegistry(config: AppEnv = env): ServiceRegistry {
     storage: resolveStorageService(config),
     push: resolvePushService(config),
     analytics: resolveAnalyticsService(config),
+    errorReporter: resolveErrorReporter(config),
   };
 }
 

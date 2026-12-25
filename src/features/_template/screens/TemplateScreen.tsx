@@ -1,41 +1,26 @@
 import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native-unistyles';
 import {
   AppText,
-  Button,
-  Chip,
   Container,
   EmptyState,
   ErrorState,
-  Input,
   LoadingState,
-  Row,
   Screen,
   Stack,
 } from '@shared/components';
+import { TemplateFilterBar } from '../components/TemplateFilterBar';
 import { TemplateItemCard } from '../components/TemplateItemCard';
+import { TemplateNoteForm } from '../components/TemplateNoteForm';
 import { useTemplate } from '../hooks/useTemplate';
-import type { TemplateFilter, TemplateItem } from '../types/template.schema';
-
-const FILTERS: readonly TemplateFilter[] = ['all', 'active', 'archived'] as const;
+import type { TemplateItem } from '../types/template.schema';
 
 export function TemplateScreen() {
   const { t } = useTranslation(['common', 'error']);
   const { filter, setFilter, items, isLoading, isRefetching, error, refetch, form, submitNote } =
     useTemplate();
-
-  const renderFilterLabel = (value: TemplateFilter): string => {
-    if (value === 'active') {
-      return t('common:templateActiveFilter');
-    }
-    if (value === 'archived') {
-      return t('common:templateArchivedFilter');
-    }
-    return t('common:templateAllFilter');
-  };
 
   const renderBody = () => {
     if (isLoading) {
@@ -95,48 +80,8 @@ export function TemplateScreen() {
             </AppText>
           </Stack>
 
-          <Row gap="sm" wrap>
-            {FILTERS.map((item) => (
-              <Chip
-                key={item}
-                label={renderFilterLabel(item)}
-                selected={filter === item}
-                onPress={() => setFilter(item)}
-                testID={`template-filter-${item}`}
-              />
-            ))}
-          </Row>
-
-          <Row gap="sm" align="start">
-            <View style={styles.inputFlex}>
-              <Controller
-                control={form.control}
-                name="title"
-                render={({ field: { onChange, onBlur, value }, fieldState }) => (
-                  <Input
-                    placeholder={t('common:templateAddNotePlaceholder')}
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    error={
-                      fieldState.error?.message === 'common:templateValidationMin'
-                        ? t('common:templateValidationMin')
-                        : undefined
-                    }
-                    testID="template-note-input"
-                  />
-                )}
-              />
-            </View>
-            <Button
-              label={t('common:templateAddNoteSubmit')}
-              size="md"
-              onPress={() => {
-                void submitNote();
-              }}
-              testID="template-note-submit"
-            />
-          </Row>
+          <TemplateFilterBar value={filter} onChange={setFilter} />
+          <TemplateNoteForm form={form} onSubmit={submitNote} />
 
           <View style={styles.listWrapper}>{renderBody()}</View>
         </Stack>
@@ -152,9 +97,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingTop: theme.spacing.lg,
   },
   content: {
-    flex: 1,
-  },
-  inputFlex: {
     flex: 1,
   },
   listWrapper: {

@@ -2,6 +2,8 @@ import { auth } from './auth';
 import { common } from './common';
 import { error } from './error';
 import { navigation } from './navigation';
+import { notifications } from './notifications';
+import { permissions } from './permissions';
 import { settings } from './settings';
 
 export const en = {
@@ -9,6 +11,8 @@ export const en = {
   auth,
   navigation,
   error,
+  notifications,
+  permissions,
   settings,
 } as const;
 

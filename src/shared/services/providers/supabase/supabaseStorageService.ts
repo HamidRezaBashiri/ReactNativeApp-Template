@@ -1,6 +1,7 @@
-import { AppError, toAppError } from '@shared/api';
+import { toAppError } from '@shared/api';
 import type { FileStorageService, StoredFile, UploadFileInput } from '../../contracts';
 import { getSupabaseClient } from './supabaseClient';
+import { mapSupabaseError } from './supabaseErrors';
 
 export function createSupabaseStorageService(): FileStorageService {
   return {
@@ -16,12 +17,7 @@ export function createSupabaseStorageService(): FileStorageService {
             input.contentType ? { contentType: input.contentType, upsert: true } : { upsert: true },
           );
         if (error) {
-          throw new AppError({
-            code: 'server',
-            messageKey: 'error:server',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
         const { data } = supabase.storage.from(input.bucket).getPublicUrl(input.path);
         return { path: input.path, url: data.publicUrl };
@@ -43,12 +39,7 @@ export function createSupabaseStorageService(): FileStorageService {
         const supabase = getSupabaseClient();
         const { error } = await supabase.storage.from(bucket).remove([path]);
         if (error) {
-          throw new AppError({
-            code: 'server',
-            messageKey: 'error:server',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
       } catch (error) {
         throw toAppError(error);

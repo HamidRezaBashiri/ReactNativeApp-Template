@@ -8,12 +8,18 @@ const BrandIndicator = withUnistyles(ActivityIndicator, (theme) => ({
 
 export interface LoadingStateProps {
   label?: string;
+  accessibilityLabel?: string;
   testID?: string;
 }
 
-export function LoadingState({ label, testID }: LoadingStateProps) {
+export function LoadingState({ label, accessibilityLabel, testID }: LoadingStateProps) {
   return (
-    <View style={styles.container} testID={testID} accessibilityRole="progressbar">
+    <View
+      style={styles.container}
+      testID={testID}
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel ?? label}
+    >
       <BrandIndicator size="large" />
       {label ? (
         <AppText variant="body" tone="secondary" style={styles.label}>

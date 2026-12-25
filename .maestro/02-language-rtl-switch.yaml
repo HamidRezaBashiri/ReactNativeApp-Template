@@ -1,0 +1,12 @@
+appId: com.apptemplate
+---
+- launchApp
+- openLink: apptemplate://settings
+- assertVisible:
+    id: settings-screen
+- tapOn:
+    id: settings-theme-dark
+- tapOn:
+    id: settings-theme-light
+- tapOn:
+    id: settings-theme-system

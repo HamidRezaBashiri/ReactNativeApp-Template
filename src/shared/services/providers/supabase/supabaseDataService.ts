@@ -1,6 +1,7 @@
-import { AppError, toAppError } from '@shared/api';
+import { toAppError } from '@shared/api';
 import type { DataQueryOptions, DataService } from '../../contracts';
 import { getSupabaseClient } from './supabaseClient';
+import { mapSupabaseError } from './supabaseErrors';
 
 export function createSupabaseDataService(): DataService {
   return {
@@ -22,12 +23,7 @@ export function createSupabaseDataService(): DataService {
 
         const { data, error } = await query;
         if (error) {
-          throw new AppError({
-            code: 'server',
-            messageKey: 'error:server',
-            retryable: true,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
         return (data ?? []) as T[];
       } catch (error) {
@@ -39,12 +35,7 @@ export function createSupabaseDataService(): DataService {
         const supabase = getSupabaseClient();
         const { data, error } = await supabase.from(resource).select('*').eq('id', id).single();
         if (error) {
-          throw new AppError({
-            code: 'not_found',
-            messageKey: 'error:notFound',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
         return data as T;
       } catch (error) {
@@ -63,12 +54,7 @@ export function createSupabaseDataService(): DataService {
           .select('*')
           .single();
         if (error) {
-          throw new AppError({
-            code: 'server',
-            messageKey: 'error:server',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
         return data as T;
       } catch (error) {
@@ -89,12 +75,7 @@ export function createSupabaseDataService(): DataService {
           .select('*')
           .single();
         if (error) {
-          throw new AppError({
-            code: 'server',
-            messageKey: 'error:server',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
         return data as T;
       } catch (error) {
@@ -106,12 +87,7 @@ export function createSupabaseDataService(): DataService {
         const supabase = getSupabaseClient();
         const { error } = await supabase.from(resource).delete().eq('id', id);
         if (error) {
-          throw new AppError({
-            code: 'server',
-            messageKey: 'error:server',
-            retryable: false,
-            cause: error,
-          });
+          throw mapSupabaseError(error);
         }
       } catch (error) {
         throw toAppError(error);

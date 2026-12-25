@@ -8,12 +8,25 @@ export interface ErrorStateProps {
   description: string;
   retryLabel: string;
   onRetry: () => void;
+  accessibilityLabel?: string;
   testID?: string;
 }
 
-export function ErrorState({ title, description, retryLabel, onRetry, testID }: ErrorStateProps) {
+export function ErrorState({
+  title,
+  description,
+  retryLabel,
+  onRetry,
+  accessibilityLabel,
+  testID,
+}: ErrorStateProps) {
   return (
-    <View style={styles.container} testID={testID} accessibilityRole="alert">
+    <View
+      style={styles.container}
+      testID={testID}
+      accessibilityRole="alert"
+      accessibilityLabel={accessibilityLabel ?? `${title}. ${description}`}
+    >
       <AppText variant="subtitle" tone="danger" style={styles.title}>
         {title}
       </AppText>

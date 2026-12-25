@@ -15,6 +15,7 @@ import {
   Stack,
 } from '@shared/components';
 import type { AppThemeMode } from '@theme';
+import { SettingsSecurityCard } from '../components/SettingsSecurityCard';
 import { useSettings } from '../hooks/useSettings';
 
 const THEME_MODES: readonly AppThemeMode[] = ['system', 'light', 'dark'] as const;
@@ -110,6 +111,8 @@ export function SettingsScreen() {
               </AppText>
             </Stack>
           </Card>
+
+          <SettingsSecurityCard />
         </Stack>
       </Container>
     </Screen>

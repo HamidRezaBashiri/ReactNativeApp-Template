@@ -25,7 +25,8 @@ export interface AppErrorOptions {
   code: ErrorCode;
   messageKey: ErrorMessageKey;
   retryable: boolean;
-  statusCode?: number;
+  statusCode?: number | undefined;
+  retryAfterMs?: number | undefined;
   cause?: unknown;
 }
 
@@ -34,6 +35,7 @@ export class AppError extends Error {
   readonly messageKey: ErrorMessageKey;
   readonly retryable: boolean;
   readonly statusCode: number | undefined;
+  readonly retryAfterMs: number | undefined;
   readonly errorCause: unknown;
 
   constructor(options: AppErrorOptions) {
@@ -43,6 +45,7 @@ export class AppError extends Error {
     this.messageKey = options.messageKey;
     this.retryable = options.retryable;
     this.statusCode = options.statusCode;
+    this.retryAfterMs = options.retryAfterMs;
     this.errorCause = options.cause;
   }
 }
@@ -56,7 +59,18 @@ export function createNotConfiguredError(provider: string): AppError {
   });
 }
 
-export function fromStatusCode(status: number, cause?: unknown): AppError {
+function parseRetryAfterMs(header: unknown): number | undefined {
+  if (typeof header !== 'string' && typeof header !== 'number') {
+    return undefined;
+  }
+  const seconds = Number(header);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return seconds * 1000;
+  }
+  return undefined;
+}
+
+export function fromStatusCode(status: number, cause?: unknown, retryAfterMs?: number): AppError {
   if (status === 401) {
     return new AppError({
       code: 'unauthorized',
@@ -84,12 +98,22 @@ export function fromStatusCode(status: number, cause?: unknown): AppError {
       cause,
     });
   }
-  if (status === 400 || status === 422) {
+  if (status === 400 || status === 409 || status === 422) {
     return new AppError({
       code: 'validation',
       messageKey: 'error:validation',
       retryable: false,
       statusCode: status,
+      cause,
+    });
+  }
+  if (status === 429) {
+    return new AppError({
+      code: 'server',
+      messageKey: 'error:server',
+      retryable: true,
+      statusCode: status,
+      retryAfterMs,
       cause,
     });
   }
@@ -126,7 +150,7 @@ export function toAppError(error: unknown): AppError {
   }
 
   if (isAxiosError(error)) {
-    if (!error.response) {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT' || !error.response) {
       return new AppError({
         code: 'network',
         messageKey: 'error:network',
@@ -134,7 +158,8 @@ export function toAppError(error: unknown): AppError {
         cause: error,
       });
     }
-    return fromStatusCode(error.response.status, error);
+    const retryAfterHeader = error.response.headers?.['retry-after'];
+    return fromStatusCode(error.response.status, error, parseRetryAfterMs(retryAfterHeader));
   }
 
   return new AppError({

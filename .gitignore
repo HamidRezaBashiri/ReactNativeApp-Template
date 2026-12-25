@@ -69,7 +69,7 @@ yarn-error.log
 # Secrets & backend configs (never commit)
 .env
 .env.*
-!.env.example
+!.env*.example
 *.jks
 google-services.json
 GoogleService-Info.plist

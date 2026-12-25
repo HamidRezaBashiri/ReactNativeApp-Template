@@ -32,11 +32,19 @@ const styles = StyleSheet.create((theme) => ({
         },
       },
       spacing: {
-        none: { marginVertical: theme.spacing.none },
-        sm: { marginVertical: theme.spacing.sm },
-        md: { marginVertical: theme.spacing.md },
-        lg: { marginVertical: theme.spacing.lg },
+        none: {},
+        sm: {},
+        md: {},
+        lg: {},
       },
     },
+    compoundVariants: [
+      { orientation: 'horizontal', spacing: 'sm', styles: { marginVertical: theme.spacing.sm } },
+      { orientation: 'horizontal', spacing: 'md', styles: { marginVertical: theme.spacing.md } },
+      { orientation: 'horizontal', spacing: 'lg', styles: { marginVertical: theme.spacing.lg } },
+      { orientation: 'vertical', spacing: 'sm', styles: { marginHorizontal: theme.spacing.sm } },
+      { orientation: 'vertical', spacing: 'md', styles: { marginHorizontal: theme.spacing.md } },
+      { orientation: 'vertical', spacing: 'lg', styles: { marginHorizontal: theme.spacing.lg } },
+    ],
   },
 }));

@@ -1,16 +1,18 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createNotConfiguredError, env } from '@shared/api';
-import { storage } from '@shared/storage';
+import { STORAGE_KEYS, secureStorage } from '@shared/storage';
 
 let cachedClient: SupabaseClient | null = null;
 
-const supabaseStorageAdapter = {
-  getItem: (key: string): string | null => storage.getString(key) ?? null,
-  setItem: (key: string, value: string): void => {
-    storage.setString(key, value);
+const keyFor = (key: string): string => `${STORAGE_KEYS.SUPABASE_AUTH_PREFIX}.${key}`;
+
+const supabaseSecureStorageAdapter = {
+  getItem: (key: string): Promise<string | null> => secureStorage.getItem(keyFor(key)),
+  setItem: async (key: string, value: string): Promise<void> => {
+    await secureStorage.setItem(keyFor(key), value);
   },
-  removeItem: (key: string): void => {
-    storage.remove(key);
+  removeItem: async (key: string): Promise<void> => {
+    await secureStorage.removeItem(keyFor(key));
   },
 };
 
@@ -26,7 +28,7 @@ export function getSupabaseClient(): SupabaseClient {
   if (!cachedClient) {
     cachedClient = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
       auth: {
-        storage: supabaseStorageAdapter,
+        storage: supabaseSecureStorageAdapter,
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,

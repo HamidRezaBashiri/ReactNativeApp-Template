@@ -1,0 +1,10 @@
+appId: com.apptemplate
+---
+- launchApp
+- openLink: apptemplate://settings
+- assertVisible:
+    id: settings-screen
+- tapOn:
+    id: settings-signout-button
+- assertVisible:
+    id: signin-screen

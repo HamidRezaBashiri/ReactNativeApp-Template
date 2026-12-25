@@ -8,12 +8,25 @@ export interface EmptyStateProps {
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  accessibilityLabel?: string;
   testID?: string;
 }
 
-export function EmptyState({ title, description, actionLabel, onAction, testID }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+  accessibilityLabel,
+  testID,
+}: EmptyStateProps) {
   return (
-    <View style={styles.container} testID={testID} accessibilityRole="summary">
+    <View
+      style={styles.container}
+      testID={testID}
+      accessibilityRole="summary"
+      accessibilityLabel={accessibilityLabel ?? (description ? `${title}. ${description}` : title)}
+    >
       <AppText variant="subtitle" style={styles.title}>
         {title}
       </AppText>

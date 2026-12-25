@@ -137,6 +137,13 @@ export default [
           message: 'AsyncStorage is banned. Use @shared/storage (MMKV v4) instead.',
         },
       ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='MMKV']",
+          message: 'Use createMMKV() from react-native-mmkv v4 instead of new MMKV().',
+        },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -222,9 +229,17 @@ export default [
     },
   },
   {
-    files: ['src/shared/storage/storage.native.ts', 'src/**/*.test.{ts,tsx}'],
+    files: ['src/**/*.test.{ts,tsx}'],
     rules: {
       'boundaries/dependencies': 'off',
+    },
+  },
+  {
+    files: ['scripts/**/*.{js,mjs}'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
     },
   },
   {

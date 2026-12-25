@@ -1,6 +1,7 @@
 import { I18nManager } from 'react-native';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { findBestLanguageTag } from 'react-native-localize';
 import { STORAGE_KEYS, storage } from '@shared/storage';
 import { en } from './locales/en';
 import { fa } from './locales/fa';
@@ -23,6 +24,12 @@ function isSupportedLanguage(value: string | undefined): value is SupportedLangu
   return value === 'en' || value === 'fa';
 }
 
+export function detectDeviceLanguage(): SupportedLanguage {
+  const best = findBestLanguageTag(SUPPORTED_LANGUAGES);
+  const tag = best?.languageTag;
+  return isSupportedLanguage(tag) ? tag : DEFAULT_LANGUAGE;
+}
+
 export function detectInitialLanguage(): SupportedLanguage {
   const saved = storage.getString(STORAGE_KEYS.SETTINGS_LANGUAGE);
   if (isSupportedLanguage(saved)) {
@@ -41,7 +48,7 @@ if (!i18n.isInitialized) {
     lng: initialLanguage,
     fallbackLng: DEFAULT_LANGUAGE,
     defaultNS: 'common',
-    ns: ['common', 'auth', 'navigation', 'error', 'settings'],
+    ns: ['common', 'auth', 'navigation', 'error', 'notifications', 'permissions', 'settings'],
     interpolation: {
       escapeValue: false,
     },
@@ -72,6 +79,7 @@ export async function changeAppLanguage(language: SupportedLanguage): Promise<bo
   return false;
 }
 
+export { formatCurrency, formatDate, formatNumber } from './format';
 export { applyRTLForLanguage, isLanguageRTL, willDirectionFlip } from './rtl';
 export type { SupportedLanguage } from './rtl';
 export { useDirection } from './useDirection';

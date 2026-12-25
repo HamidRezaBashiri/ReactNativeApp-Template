@@ -5,14 +5,20 @@ import { AppText } from './AppText';
 export interface BadgeProps {
   label: string;
   tone?: 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
+  accessibilityLabel?: string;
   testID?: string;
 }
 
-export function Badge({ label, tone = 'neutral', testID }: BadgeProps) {
+export function Badge({ label, tone = 'neutral', accessibilityLabel, testID }: BadgeProps) {
   const activeStyles = styles.useVariants({ tone });
 
   return (
-    <View style={activeStyles.badge} testID={testID}>
+    <View
+      style={activeStyles.badge}
+      accessibilityRole="text"
+      accessibilityLabel={accessibilityLabel ?? label}
+      testID={testID}
+    >
       <AppText variant="caption" style={activeStyles.label}>
         {label}
       </AppText>

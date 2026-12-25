@@ -1,0 +1,5 @@
+flows:
+  - 01-launch-and-theme.yaml
+  - 02-language-rtl-switch.yaml
+  - 03-auth-and-deeplink.yaml
+  - 04-template-list.yaml

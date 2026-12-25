@@ -1,0 +1,13 @@
+appId: com.apptemplate
+---
+- launchApp
+- assertVisible:
+    id: template-screen
+- tapOn:
+    id: template-filter-active
+- tapOn:
+    id: template-note-input
+- inputText: Smoke Note
+- tapOn:
+    id: template-note-submit
+- assertVisible: Smoke Note
